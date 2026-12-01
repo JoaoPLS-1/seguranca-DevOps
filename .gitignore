@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+certs/
+data/
+artifacts/
+*.tar
+*.tar.gz
+*.pem
+*.key
+*.log
