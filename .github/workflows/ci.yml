@@ -1,0 +1,31 @@
+name: Container build e testes
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir imagem
+        run: docker build -f Containerfile -t seguranca-devops:test .
+      - name: Testar HTTP, HTTPS e usuario
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'docker logs segdevops-ci; docker rm -f segdevops-ci' EXIT
+          docker run -d --name segdevops-ci -p 127.0.0.1:8081:8080 -p 127.0.0.1:8443:8443 seguranca-devops:test
+          for i in {1..60}; do
+            if curl -ksf https://127.0.0.1:8443/ >/dev/null; then break; fi
+            sleep 1
+          done
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/)" = 301
+          curl -sI http://127.0.0.1:8081/ | grep -i 'location: https://127.0.0.1:8443/'
+          docker cp segdevops-ci:/tmp/segdevops/tls/server.crt /tmp/segdevops-ci.crt
+          curl --cacert /tmp/segdevops-ci.crt -fsS https://127.0.0.1:8443/ | grep HAProxy
+          test "$(docker exec segdevops-ci id -u)" = 10001
+          docker exec segdevops-ci apache2 -t -f /opt/app/apache.conf
+          docker exec segdevops-ci haproxy -c -f /opt/app/haproxy.cfg
