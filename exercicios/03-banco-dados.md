@@ -3,7 +3,7 @@
 Usamos SQLite: um banco relacional que dispensa serviço de rede e credenciais neste laboratório. A imagem do exercício 8 já instala o cliente SQLite.
 
 ```powershell
-podman build -t localhost/seguranca-devops:1.0 -f Containerfile .
+podman build --format docker -t localhost/seguranca-devops:1.0 -f Containerfile .
 podman run -d --name segdevops-db --entrypoint sleep localhost/seguranca-devops:1.0 infinity
 podman ps --filter name=segdevops-db
 podman cp sql/alunos.sql segdevops-db:/tmp/alunos.sql

@@ -1,0 +1,11 @@
+.git
+.github
+docs
+exercicios
+artifacts
+data
+certs
+.env
+*.tar
+*.pem
+*.key

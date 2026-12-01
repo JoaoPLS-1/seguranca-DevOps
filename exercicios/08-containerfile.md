@@ -8,7 +8,7 @@ Host :8443 -> HAProxy :8443 -> Apache 127.0.0.1:8082 -> index.html
 ```
 
 ```powershell
-podman build -t localhost/seguranca-devops:1.0 -f Containerfile .
+podman build --format docker -t localhost/seguranca-devops:1.0 -f Containerfile .
 podman run -d --name segdevops-https -p 127.0.0.1:8081:8080 -p 127.0.0.1:8443:8443 localhost/seguranca-devops:1.0
 podman ps --filter name=segdevops-https
 curl.exe -I http://127.0.0.1:8081

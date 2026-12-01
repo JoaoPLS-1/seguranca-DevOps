@@ -3,15 +3,15 @@
 Para Podman remoto no Windows, o bind mount deve apontar para um caminho visível **na máquina Linux do Podman**. Criamos uma pasta dedicada nessa máquina, sem depender do compartilhamento de unidades do Windows.
 
 ```powershell
-podman machine ssh 'mkdir -p /var/tmp/segdevops-alunos'
-podman run -d --name segdevops-db-persistente --mount type=bind,src=/var/tmp/segdevops-alunos,dst=/dados --entrypoint sleep localhost/seguranca-devops:1.0 infinity
+podman machine ssh 'sudo install -d -o 10001 -g 10001 -m 0700 /var/tmp/segdevops-alunos'
+podman run -d --name segdevops-db-persistente --mount 'type=bind,src=/var/tmp/segdevops-alunos,dst=/dados' --entrypoint sleep localhost/seguranca-devops:1.0 infinity
 podman ps --filter name=segdevops-db-persistente
 podman inspect segdevops-db-persistente --format '{{json .Mounts}}'
 podman cp sql/alunos.sql segdevops-db-persistente:/tmp/alunos.sql
 podman exec segdevops-db-persistente sh -c 'sqlite3 /dados/alunos.db < /tmp/alunos.sql'
 podman stop segdevops-db-persistente
 podman rm segdevops-db-persistente
-podman run -d --name segdevops-db-persistente --mount type=bind,src=/var/tmp/segdevops-alunos,dst=/dados --entrypoint sleep localhost/seguranca-devops:1.0 infinity
+podman run -d --name segdevops-db-persistente --mount 'type=bind,src=/var/tmp/segdevops-alunos,dst=/dados' --entrypoint sleep localhost/seguranca-devops:1.0 infinity
 podman exec segdevops-db-persistente sqlite3 -header -column /dados/alunos.db 'SELECT * FROM alunos;'
 podman stop segdevops-db-persistente
 podman rm segdevops-db-persistente

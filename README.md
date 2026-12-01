@@ -25,7 +25,7 @@ Resolução do Exercício 1: oito atividades práticas com Podman, banco de dado
 ## Executar a aplicação HTTPS
 
 ```powershell
-podman build -t localhost/seguranca-devops:1.0 -f Containerfile .
+podman build --format docker -t localhost/seguranca-devops:1.0 -f Containerfile .
 podman run -d --name segdevops-https -p 127.0.0.1:8081:8080 -p 127.0.0.1:8443:8443 localhost/seguranca-devops:1.0
 curl.exe -I http://127.0.0.1:8081
 curl.exe -k https://127.0.0.1:8443
@@ -45,9 +45,12 @@ app/index.html            aplicação web
 config/                   configurações Apache e HAProxy
 scripts/start.sh          inicialização e encerramento dos serviços
 scripts/test.ps1          teste HTTP, HTTPS e configurações
+scripts/validate-labs.ps1 validação prática das atividades 1 a 7
 sql/alunos.sql            tabela, inserção e consulta
 exercicios/               resolução das oito atividades
 .github/workflows/        build e teste automatizado
 ```
 
 Referências: [Podman run](https://docs.podman.io/en/stable/markdown/podman-run.1.html), [save](https://docs.podman.io/en/stable/markdown/podman-save.1.html), [diff](https://docs.podman.io/en/latest/markdown/podman-diff.1.html) e [TLS no HAProxy](https://www.haproxy.com/documentation/haproxy-configuration-tutorials/security/ssl-tls/basics-enable-tls/).
+
+Para executar as verificações após o build, consulte os comandos em [Resultados](docs/RESULTADOS.md). Use "--format docker" no Podman para preservar a instrução HEALTHCHECK.

@@ -26,6 +26,15 @@ Confirme que o SHA-256 remoto coincide com o local. A presença do arquivo e a l
 
 ## Alternativa local: máquina Linux do Podman
 
-Sem servidor SSH externo, o laboratório pode transferir o arquivo do Windows para a VM Linux usando `podman machine cp` (se disponível na versão instalada). Verifique `podman machine cp --help`. Alternativamente, use SCP com o usuário, chave e porta indicados por `podman machine inspect` e `podman system connection list`.
+Sem servidor SSH externo, usamos a VM Linux já disponível no Podman:
 
-A VM é outro ambiente em relação ao Windows, mas seu armazenamento padrão de imagens é o mesmo que o cliente Podman do Windows já acessa. Isso demonstra transporte e `load`, **não comprova distribuição para um servidor independente**. O relatório informa exatamente qual cenário foi executado. Não invente um host externo nem resultados remotos.
+```powershell
+podman machine cp artifacts/nginx-alpine.tar podman-machine-default:/tmp/segdevops-nginx-alpine.tar
+podman machine ssh 'sha256sum /tmp/segdevops-nginx-alpine.tar'
+podman machine ssh 'sudo -iu user podman load -i /tmp/segdevops-nginx-alpine.tar'
+podman machine ssh 'sudo -iu user podman image ls docker.io/library/nginx'
+```
+
+Compare o SHA-256 da VM com `Get-FileHash` no Windows. Na execução registrada, o cliente Windows usou a conexão rootful e o comando `sudo -iu user podman load` executou a importação como usuário comum, importando no armazenamento rootless separado. Isso valida transporte e importação entre dois armazenamentos, mas a VM continua pertencendo ao mesmo computador físico. A distribuição para um servidor externo independente exige um destino SSH fornecido pelo responsável.
+
+O comando "sudo -iu user" é específico desta Podman Machine. "podman machine ssh id -u" retornou 0 com a conexão padrão rootful; por isso a troca explícita de usuário é necessária para usar o armazenamento separado.

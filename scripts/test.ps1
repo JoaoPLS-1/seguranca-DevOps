@@ -35,7 +35,9 @@ try {
     $uid = podman exec $name id -u
     Assert-Native 'Falha ao consultar UID.'
     if ($uid -ne '10001') { throw "UID inesperado: $uid" }
-    Write-Output 'PASS: HTTP 301, destino HTTPS, HTTPS 200, certificado/SAN, conteúdo, configurações e UID 10001.'
+    podman healthcheck run $name
+    Assert-Native 'Healthcheck falhou.'
+    Write-Output 'PASS: HTTP 301, destino HTTPS, HTTPS 200, certificado/SAN, conteúdo, configurações, healthcheck e UID 10001.'
 } catch {
     if ($created) { podman logs $name }
     throw
